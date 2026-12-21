@@ -4,13 +4,13 @@ use crate::{
     _internal::errors::{ArgumentError, SearchError, TwipsError},
     scramble::{
         puzzles::{
-            baby_fto::BabyFTOScrambleFinder, fto::FTOScrambleFinder,
+            baby_fto::BabyFTOScrambleFinder,
             megaminx::megaminx_solver::MegaminxSolver,
         },
         DerivationSeed, Puzzle,
     },
 };
-
+use crate::scramble::puzzles::fto::fto_scramble_finder::FTOScrambleFinder;
 use super::{
     get_kpuzzle::GetKPuzzle,
     puzzles::{

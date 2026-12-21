@@ -81,8 +81,6 @@ kpuzzle_from_json_file!(pub(crate), skewb_fixed_corner_with_co_tweaks, "./other_
 /******************************** FTO ********************************/
 
 kpuzzle_from_json_file!(pub(crate), fto, "./fto/fto.kpuzzle.json");
-kpattern_from_json_file!(pub(crate), fto_phase1_mask, "./fto/fto.phase1.mask.json", fto_kpuzzle());
-kpattern_from_json_file!(pub(crate), fto_phase2_mask, "./fto/fto.phase2.mask.json", fto_kpuzzle());
 kpattern_from_json_file!(pub(crate), fto_orientation_canonicalization, "./fto/fto.orientation-canonicalization-pattern.json", fto_kpuzzle());
 
 /******************************** Kilominx ********************************/

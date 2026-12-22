@@ -23,7 +23,7 @@ impl PatternDeriver<KPuzzle> for FTOPhase1PatternDeriver {
             if centers_map[i] != -1{
                 let center_value = centers_map[source_puzzle_pattern.get_piece(fto_centers_orbit, i as u8) as usize];
                 let masked_center_value = match center_value {
-                    1 | 3 | 9 => {center_value} // 1, 3, 9 are the indices of the D face centers
+                    1 | 3 | 9 => {1} // 1, 3, 9 are the indices of the D face centers
                     _ => {0}
                 };
                 pattern.set_piece(fto_phase1_centers_orbit, centers_map[i] as u8,
@@ -51,6 +51,7 @@ impl PatternDeriver<KPuzzle> for FTOPhase1PatternDeriver {
 
 #[cfg(test)]
 mod tests {
+    use cubing::alg::parse_alg;
     use crate::_internal::search::coordinates::pattern_deriver::PatternDeriver;
     use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase1_search_kpuzzle};
     use crate::scramble::puzzles::fto::phase1::FTOPhase1PatternDeriver;
@@ -60,5 +61,13 @@ mod tests {
         let deriver = FTOPhase1PatternDeriver{};
         let pattern = deriver.derive_pattern(&fto_kpuzzle().default_pattern()).unwrap();
         assert_eq!(pattern, fto_phase1_search_kpuzzle().default_pattern());
+    }
+
+    #[test]
+    fn test_scrambled_to_solved(){
+        let kpuzzle = fto_phase1_search_kpuzzle();
+        let mut pattern = kpuzzle.default_pattern();
+        pattern.apply_alg(parse_alg!("L R L' B' L' B' D' U' B' U B D U' R' D R' L U' L D' BL' B U B' BR' F BL D' L' R' D' B R D' R' F' D F' R B F L B L R F' L D BL B F' U' R D U B L' BR' F BL' D'")).unwrap();
+        assert_eq!(pattern, kpuzzle.default_pattern());
     }
 }

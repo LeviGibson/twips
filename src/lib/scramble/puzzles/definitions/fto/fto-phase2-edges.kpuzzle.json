@@ -1,0 +1,78 @@
+{
+  "$schema": "../../../../../../node_modules/cubing/experimental-json-schema/kpuzzle/KPuzzleDefinition.schema.json",
+  "name": "fto",
+  "orbits": [
+    {
+      "orbitName": "EDGES",
+      "numPieces": 12,
+      "numOrientations": 2
+    }
+  ],
+  "defaultPattern": {
+    "EDGES": {
+      "pieces": [0, 2, 4, 6, 7, 8, 9, 10, 11],
+      "orientation": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+    }
+  },
+  "moves": {
+    "B": {
+      "EDGES": {
+        "permutation": [0, 6, 2, 3, 4, 1, 5, 7, 8],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "D": {
+      "EDGES": {
+        "permutation": [0, 1, 2, 3, 4, 5, 6, 7, 8],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "2D": {
+      "EDGES": {
+        "permutation": [4, 0, 7, 3, 1, 5, 2, 6, 8],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "U": {
+      "EDGES": {
+        "permutation": [0, 1, 2, 5, 4, 8, 6, 7, 3],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "Dv": {
+      "EDGES": {
+        "permutation": [4, 0, 7, 8, 1, 3, 2, 6, 5],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "L": {
+      "EDGES": {
+        "permutation": [0, 1, 2, 3, 7, 5, 6, 8, 4],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    },
+    "R": {
+      "EDGES": {
+        "permutation": [2, 1, 3, 0, 4, 5, 6, 7, 8],
+        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    }
+  },
+  "experimentalPuzzleDescription": {
+    "shape": "o",
+    "cuts": [
+      {
+        "cutType": "f",
+        "distance": 0.333333333333333
+      }
+    ]
+  },
+  "derivedMoves": {
+    "Uv": "Dv'",
+    "Rv": "BLv'",
+    "u": "U 2D'",
+    "l": "L 2L",
+    "f": "F 2F",
+    "r": "R 2BL'"
+  }
+}

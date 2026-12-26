@@ -1,3 +1,4 @@
+use std::process::exit;
 use cubing::alg::{parse_move, Alg};
 use cubing::kpuzzle::{KPattern, KPuzzle};
 use crate::_internal::errors::SearchError;
@@ -17,7 +18,22 @@ impl PatternDeriver<KPuzzle> for FTOPhase2PatternDeriver {
     type DerivedPattern = KPattern;
 
     fn derive_pattern(&self, source_puzzle_pattern: &KPattern) -> Option<Self::DerivedPattern> {
-        None
+        let kpuzzle = fto_phase2_edges_kpuzzle();
+        let mut pattern = kpuzzle.default_pattern();
+        let edges_map = [0, -1, 1, -1, 2, -1, 3, 4, 5, 6, 7, 8];
+
+        let fto_edges_orbit = &fto_kpuzzle().data.ordered_orbit_info[2];
+        let fto_phase2_edges_orbit = &fto_phase2_edges_kpuzzle().data.ordered_orbit_info[0];
+
+        for i in 0..12{
+            if edges_map[i] != -1{
+                let edge_value = edges_map[source_puzzle_pattern.get_piece(fto_edges_orbit, i as u8) as usize];
+                pattern.set_piece(fto_phase2_edges_orbit, edges_map[i] as u8,
+                                  edge_value as u8)
+            }
+        }
+
+        Some(pattern)
     }
 }
 
@@ -34,7 +50,6 @@ impl Default for FTOPhase2Search{
 
         let generator = move_list_from_vec(vec!["R", "L", "B", "U", "D"]);
 
-
         let mut phase2_target_patterns = vec![];
         for r in 0..3{
             for l in 0..3{
@@ -50,7 +65,6 @@ impl Default for FTOPhase2Search{
             }
         }
 
-        // TODO: support swapping out the full calculation of whether a pattern is solved?
         let search = IterativeDeepeningSearch::new(
             ImmutableSearchData::try_from_common_options_with_auto_search_generators(
                 kpuzzle.clone(),
@@ -81,6 +95,21 @@ impl SearchPhase<KPuzzle> for FTOPhase2Search{
 
 pub fn phase2_search_phase() -> FTOPhase2Search{
     FTOPhase2Search::default()
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::_internal::search::coordinates::pattern_deriver::PatternDeriver;
+    use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_edges_kpuzzle};
+    use crate::scramble::puzzles::fto::phase2::FTOPhase2PatternDeriver;
+
+    #[test]
+    fn test() {
+        let deriver = FTOPhase2PatternDeriver{};
+        let pattern = deriver.derive_pattern(&fto_kpuzzle().default_pattern()).unwrap();
+        assert_eq!(pattern, fto_phase2_edges_kpuzzle().default_pattern());
+    }
+
 }
 
 

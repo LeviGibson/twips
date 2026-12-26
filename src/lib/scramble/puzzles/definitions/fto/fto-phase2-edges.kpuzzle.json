@@ -4,7 +4,7 @@
   "orbits": [
     {
       "orbitName": "EDGES",
-      "numPieces": 12,
+      "numPieces": 9,
       "numOrientations": 2
     }
   ],
@@ -69,10 +69,6 @@
   },
   "derivedMoves": {
     "Uv": "Dv'",
-    "Rv": "BLv'",
-    "u": "U 2D'",
-    "l": "L 2L",
-    "f": "F 2F",
-    "r": "R 2BL'"
+    "u": "U 2D'"
   }
 }

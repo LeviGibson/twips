@@ -41,6 +41,7 @@ type FTOPhase2EdgesPuzzle = GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhas
 
 pub struct FTOPhase2Search {
     search: IterativeDeepeningSearch
+    <GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2PatternDeriver>>
 }
 
 impl Default for FTOPhase2Search{
@@ -48,26 +49,31 @@ impl Default for FTOPhase2Search{
         let kpuzzle = fto_kpuzzle();
         let derived_kpuzzle = fto_phase2_edges_kpuzzle();
 
-        let generator = move_list_from_vec(vec!["R", "L", "B", "U", "D"]);
+        let generator = move_list_from_vec(vec!["R", "L", "B", "U"]);
+
+        let pattern_deriver = FTOPhase2PatternDeriver{};
+        let graph_enumerated_derived_puzzle = FTOPhase2EdgesPuzzle::new(kpuzzle.clone(), pattern_deriver, kpuzzle.default_pattern(), generator.clone());
 
         let mut phase2_target_patterns = vec![];
         for r in 0..3{
             for l in 0..3{
                 for b in 0..3{
-                    let mut solved_kpattern = derived_kpuzzle.default_pattern();
+                    let mut solved_kpattern = kpuzzle.default_pattern();
 
                     for _ in 0..r{solved_kpattern = solved_kpattern.apply_move(parse_move!("R")).unwrap();}
                     for _ in 0..l{solved_kpattern = solved_kpattern.apply_move(parse_move!("L")).unwrap();}
                     for _ in 0..b{solved_kpattern = solved_kpattern.apply_move(parse_move!("B")).unwrap();}
 
-                    phase2_target_patterns.push(solved_kpattern);
+                    let ge_derived_pattern = graph_enumerated_derived_puzzle.full_pattern_to_derived_pattern(&solved_kpattern).unwrap();
+
+                    phase2_target_patterns.push(ge_derived_pattern);
                 }
             }
         }
 
         let search = IterativeDeepeningSearch::new(
             ImmutableSearchData::try_from_common_options_with_auto_search_generators(
-                kpuzzle.clone(),
+                graph_enumerated_derived_puzzle,
                 generator,
                 phase2_target_patterns,
                 Default::default(),
@@ -88,8 +94,8 @@ impl SearchPhase<KPuzzle> for FTOPhase2Search{
     }
 
     fn solutions<'a>(&'a mut self, phase_search_pattern: &KPattern) -> Result<Box<dyn Iterator<Item=Alg> + 'a>, SearchError> {
-
-        todo!();
+        let derived_index = self.search.immutable_search_data.tpuzzle.full_pattern_to_derived_pattern(phase_search_pattern);
+        Ok(Box::new(self.search.search(&derived_index.unwrap(), Default::default(), Default::default())))
     }
 }
 
@@ -99,15 +105,29 @@ pub fn phase2_search_phase() -> FTOPhase2Search{
 
 #[cfg(test)]
 mod tests {
+    use cubing::alg::parse_alg;
     use crate::_internal::search::coordinates::pattern_deriver::PatternDeriver;
+    use crate::experimental_lib_api::SearchPhase;
     use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_edges_kpuzzle};
-    use crate::scramble::puzzles::fto::phase2::FTOPhase2PatternDeriver;
+    use crate::scramble::puzzles::fto::phase2::{phase2_search_phase, FTOPhase2PatternDeriver};
 
     #[test]
     fn test() {
         let deriver = FTOPhase2PatternDeriver{};
         let pattern = deriver.derive_pattern(&fto_kpuzzle().default_pattern()).unwrap();
         assert_eq!(pattern, fto_phase2_edges_kpuzzle().default_pattern());
+    }
+
+    #[test]
+    fn test_1_move_from_solved(){
+        let mut searchphase = phase2_search_phase();
+        let kpuzzle = fto_kpuzzle();
+        let kpattern = kpuzzle.default_pattern().apply_alg(parse_alg!("U'")).unwrap();
+
+        let mut solutions_iterator = searchphase.solutions(&kpattern).unwrap();
+        let solution = solutions_iterator.next().unwrap();
+
+        println!("{}", solution);
     }
 
 }

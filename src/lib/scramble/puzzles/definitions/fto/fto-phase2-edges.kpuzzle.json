@@ -21,12 +21,6 @@
         "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
       }
     },
-    "D": {
-      "EDGES": {
-        "permutation": [0, 1, 2, 3, 4, 5, 6, 7, 8],
-        "orientationDelta": [0, 0, 0, 0, 0, 0, 0, 0, 0]
-      }
-    },
     "2D": {
       "EDGES": {
         "permutation": [4, 0, 7, 3, 1, 5, 2, 6, 8],
@@ -68,7 +62,6 @@
     ]
   },
   "derivedMoves": {
-    "Uv": "Dv'",
-    "u": "U 2D'"
+    "Uv": "Dv'"
   }
 }

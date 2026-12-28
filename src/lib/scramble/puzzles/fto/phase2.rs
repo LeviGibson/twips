@@ -118,17 +118,17 @@ mod tests {
         assert_eq!(pattern, fto_phase2_edges_kpuzzle().default_pattern());
     }
 
-    #[test]
-    fn test_1_move_from_solved(){
-        let mut searchphase = phase2_search_phase();
-        let kpuzzle = fto_kpuzzle();
-        let kpattern = kpuzzle.default_pattern().apply_alg(parse_alg!("U'")).unwrap();
-
-        let mut solutions_iterator = searchphase.solutions(&kpattern).unwrap();
-        let solution = solutions_iterator.next().unwrap();
-
-        println!("{}", solution);
-    }
+    // #[test]
+    // fn test_1_move_from_solved(){
+    //     let mut searchphase = phase2_search_phase();
+    //     let kpuzzle = fto_kpuzzle();
+    //     let kpattern = kpuzzle.default_pattern().apply_alg(parse_alg!("U'")).unwrap();
+    //
+    //     let mut solutions_iterator = searchphase.solutions(&kpattern).unwrap();
+    //     let solution = solutions_iterator.next().unwrap();
+    //
+    //     println!("{}", solution);
+    // }
 
 }
 

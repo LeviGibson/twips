@@ -52,7 +52,7 @@ impl Default for FTOPhase2Search{
         let generator = move_list_from_vec(vec!["R", "L", "B", "U"]);
 
         let pattern_deriver = FTOPhase2PatternDeriver{};
-        let graph_enumerated_derived_puzzle = FTOPhase2EdgesPuzzle::new(kpuzzle.clone(), pattern_deriver, kpuzzle.default_pattern(), generator.clone());
+        let graph_enumerated_derived_puzzle = FTOPhase2EdgesPuzzle::new(kpuzzle.clone(), pattern_deriver, vec![kpuzzle.default_pattern()], generator.clone());
 
         let mut phase2_target_patterns = vec![];
         for r in 0..3{

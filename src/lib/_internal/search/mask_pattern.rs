@@ -18,13 +18,7 @@ pub(crate) fn apply_mask(
             let source_orientation_with_mod =
                 source_pattern.get_orientation_with_mod(orbit_info, i);
             let mask_orientation_with_mod =
-                mask_pattern.get_orientation_with_mod(orbit_info, old_piece_mapped);
-
-            if mask_orientation_with_mod.orientation != 0 {
-                return Err(PuzzleError {
-                    description: "Masks cannot currently have piece orientation".to_owned(),
-                });
-            };
+                mask_pattern.get_orientation_with_mod(orbit_info, old_piece);
 
             let source_mod = source_orientation_with_mod.orientation_mod;
             let source_mod = if source_mod == 0 {
@@ -48,7 +42,7 @@ pub(crate) fn apply_mask(
 
             let masked_mod = min(source_mod, mask_mod);
             let orientation_with_mod = OrientationWithMod {
-                orientation: source_orientation_with_mod.orientation % masked_mod,
+                orientation: (source_orientation_with_mod.orientation + mask_orientation_with_mod.orientation) % masked_mod,
                 // TODO: this logic probably needs to be more subtle.
                 orientation_mod: if masked_mod == orbit_info.num_orientations
                     && serialized_mask_mod != 1

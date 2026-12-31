@@ -3,6 +3,6 @@
 use twips::scramble::{random_scramble_for_event, Event};
 
 pub fn main() {
-    let scramble = random_scramble_for_event(Event::Cube2x2x2Speedsolving).unwrap();
+    let scramble = random_scramble_for_event(Event::FTOSpeedsolving).unwrap();
     println!("{}", scramble);
 }

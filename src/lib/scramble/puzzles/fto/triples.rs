@@ -1,6 +1,5 @@
-use std::collections::{VecDeque};
-use cityhasher::HashSet;
-use cubing::alg::parse_alg;
+use std::collections::{VecDeque, HashSet};
+use cubing::alg::{parse_alg, Move};
 use cubing::kpuzzle::{KPattern, KPuzzle};
 use crate::_internal::search::coordinates::graph_enumerated_derived_pattern_puzzle::{DerivedPatternIndex, GraphEnumeratedDerivedPatternPuzzle};
 use crate::_internal::search::coordinates::pattern_deriver::{DerivedPuzzle, PatternDeriver};
@@ -41,13 +40,57 @@ impl PatternDeriver for FTOPhase2Triples1xPatternDeriver{
     }
 }
 
+type FTOPhase2Triples1xPuzzle = GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2Triples1xPatternDeriver>;
 
-struct FTOPhase2Triples1xPuzzle {
+fn graph_enumerate_solved_triples() -> Vec<KPattern>{
+    let kpuzzle = fto_kpuzzle();
+    let default_pattern = kpuzzle.default_pattern();
+    let pattern_deriver = FTOPhase2Triples1xPatternDeriver::new(TripleFace::U); // U is an arbitrary choice.
 
-    internal_derived_puzzle : GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2Triples1xPatternDeriver>
+    let mut visited : HashSet<KPattern> = HashSet::new();
+    let mut fringe: VecDeque<KPattern> = VecDeque::from([default_pattern]);
+
+    let generator = move_list_from_vec(vec!["R", "L", "D", "B"]);
+
+    while let Some(representative_pattern) = fringe.pop_front(){
+        let Some(lookup_pattern) = pattern_deriver.derive_pattern(&representative_pattern)
+        else {
+            panic!();
+        };
+
+        visited.insert(lookup_pattern.clone());
+
+        for move_info in generator.iter(){
+            let transformed_kpattern = lookup_pattern.apply_move(move_info).unwrap();
+
+            if !visited.contains(&transformed_kpattern){
+                fringe.push_back(transformed_kpattern);
+            }
+        }
+    }
+
+    visited.into_iter().collect()
 }
 
-struct FTOPhase2TriplesPuzzle {
+impl FTOPhase2Triples1xPuzzle{
+    fn new_with_pattern_deriver(face : TripleFace) -> Self{
+        let kpuzzle = fto_kpuzzle();
+        let pattern_deriver = FTOPhase2Triples1xPatternDeriver::new(face);
+
+        let generator_moves = move_list_from_vec(vec!["R", "L", "U", "D", "B"]);
+
+        let derived_puzzle = GraphEnumeratedDerivedPatternPuzzle::new(
+            kpuzzle.clone(),
+            pattern_deriver,
+            graph_enumerate_solved_triples(),
+            generator_moves
+        );
+
+        derived_puzzle
+    }
+}
+
+pub fn fto_triples_phase2_search(){
 
 }
 
@@ -56,7 +99,14 @@ mod tests {
     use cubing::alg::parse_alg;
     use crate::_internal::search::coordinates::pattern_deriver::PatternDeriver;
     use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_u_triples_kpattern};
-    use crate::scramble::puzzles::fto::triples::{FTOPhase2Triples1xPatternDeriver, TripleFace};
+    use crate::scramble::puzzles::fto::triples::{graph_enumerate_solved_triples, FTOPhase2Triples1xPatternDeriver, FTOPhase2Triples1xPuzzle, TripleFace};
+
+    #[test]
+    fn test_fto_phase2_triples_kpuzzle(){
+        let solved_triples = graph_enumerate_solved_triples();
+        assert_eq!(solved_triples.len(), 161); // 161 is the number gotten from tnoodle-lib
+        // let kpuzzle = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(TripleFace::F);
+    }
 
     #[test]
     fn test_mask(){

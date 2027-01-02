@@ -9,7 +9,7 @@ use crate::_internal::search::iterative_deepening::individual_search::Individual
 use crate::_internal::search::iterative_deepening::iterative_deepening_search::{ImmutableSearchData, ImmutableSearchDataConstructionOptions, IterativeDeepeningSearch};
 use crate::_internal::search::iterative_deepening::search_adaptations::StoredSearchAdaptations;
 use crate::_internal::search::mask_pattern::apply_mask;
-use crate::experimental_lib_api::{CompoundDerivedPuzzle};
+use crate::experimental_lib_api::{CompoundDerivedPuzzle, CompoundPuzzle};
 use crate::experimental_lib_api::derived_puzzle_search_phase::DerivedPuzzleSearchPhase;
 use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_bl_triples_kpattern, fto_phase2_br_triples_kpattern, fto_phase2_f_triples_kpattern, fto_phase2_u_triples_kpattern};
 use crate::scramble::scramble_search::move_list_from_vec;
@@ -109,6 +109,36 @@ impl FTOPhase2Triples1xPuzzle{
         derived_puzzle
     }
 }
+
+type FTOPhase2Triples2xPuzzle = CompoundDerivedPuzzle<KPuzzle, FTOPhase2Triples1xPuzzle, FTOPhase2Triples1xPuzzle>;
+
+impl FTOPhase2Triples2xPuzzle {
+    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2Triples1xPatternDeriver, pattern_deriver_1: FTOPhase2Triples1xPatternDeriver) -> Self{
+        let kpuzzle0 = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(pattern_deriver_0);
+        let kpuzzle1 = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(pattern_deriver_1);
+
+        let compound_puzzle = CompoundPuzzle{ tpuzzle0: kpuzzle0, tpuzzle1: kpuzzle1 };
+        let compound_derived_puzzle = CompoundDerivedPuzzle::from(compound_puzzle);
+
+        compound_derived_puzzle
+    }
+}
+
+type FTOPhase2Triples4xPuzzle = CompoundDerivedPuzzle<KPuzzle, FTOPhase2Triples2xPuzzle, FTOPhase2Triples2xPuzzle>;
+
+impl FTOPhase2Triples4xPuzzle {
+    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2Triples1xPatternDeriver, pattern_deriver_1: FTOPhase2Triples1xPatternDeriver, pattern_deriver_2: FTOPhase2Triples1xPatternDeriver, pattern_deriver_3: FTOPhase2Triples1xPatternDeriver) -> Self{
+        let kpuzzle0 = FTOPhase2Triples2xPuzzle::new_from_pattern_derivers(pattern_deriver_0, pattern_deriver_1);
+        let kpuzzle1 = FTOPhase2Triples2xPuzzle::new_from_pattern_derivers(pattern_deriver_2, pattern_deriver_3);
+
+        let compound_puzzle = CompoundPuzzle{ tpuzzle0: kpuzzle0, tpuzzle1: kpuzzle1 };
+        let compound_derived_puzzle = CompoundDerivedPuzzle::from(compound_puzzle);
+
+        compound_derived_puzzle
+    }
+}
+
+
 
 pub fn fto_triples_phase2_search() -> DerivedPuzzleSearchPhase<KPuzzle, FTOPhase2Triples1xPuzzle> {
     let generator_moves = move_list_from_vec(vec!["R", "L", "U", "D", "B"]);

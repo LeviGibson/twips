@@ -2,6 +2,7 @@ use std::collections::{VecDeque, HashSet};
 use cubing::alg::{parse_alg, Move};
 use cubing::kpuzzle::{KPattern, KPuzzle};
 use crate::_internal::canonical_fsm::search_generators::Generators::Default;
+use crate::_internal::puzzle_traits::puzzle_traits::SemiGroupActionPuzzle;
 use crate::_internal::search::coordinates::graph_enumerated_derived_pattern_puzzle::{DerivedPatternIndex, GraphEnumeratedDerivedPatternPuzzle};
 use crate::_internal::search::coordinates::graph_enumerated_derived_pattern_puzzle_prune_table::GraphEnumeratedDerivedPatternPuzzlePruneTable;
 use crate::_internal::search::coordinates::pattern_deriver::{DerivedPuzzle, PatternDeriver};
@@ -9,6 +10,7 @@ use crate::_internal::search::iterative_deepening::individual_search::Individual
 use crate::_internal::search::iterative_deepening::iterative_deepening_search::{ImmutableSearchData, ImmutableSearchDataConstructionOptions, IterativeDeepeningSearch};
 use crate::_internal::search::iterative_deepening::search_adaptations::StoredSearchAdaptations;
 use crate::_internal::search::mask_pattern::apply_mask;
+use crate::_internal::search::prune_table_trait::{Depth, PruneTable};
 use crate::experimental_lib_api::{CompoundDerivedPuzzle, CompoundPuzzle};
 use crate::experimental_lib_api::derived_puzzle_search_phase::DerivedPuzzleSearchPhase;
 use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_bl_triples_kpattern, fto_phase2_br_triples_kpattern, fto_phase2_f_triples_kpattern, fto_phase2_u_triples_kpattern};
@@ -18,17 +20,17 @@ use crate::scramble::scramble_search::move_list_from_vec;
 enum FTOTripleFace {U, F, BR, BL }
 
 #[derive(Clone, Debug)]
-struct FTOPhase2Triples1xPatternDeriver{
+struct FTOPhase2TriplesPatternDeriver {
     face : FTOTripleFace
 }
 
-impl FTOPhase2Triples1xPatternDeriver{
+impl FTOPhase2TriplesPatternDeriver {
     fn new(face : FTOTripleFace) -> Self{
         Self{face}
     }
 }
 
-impl PatternDeriver for FTOPhase2Triples1xPatternDeriver{
+impl PatternDeriver for FTOPhase2TriplesPatternDeriver {
     type DerivedPattern = KPattern;
 
     fn derive_pattern(&self, source_puzzle_pattern: &KPattern) -> Option<Self::DerivedPattern> {
@@ -45,7 +47,7 @@ impl PatternDeriver for FTOPhase2Triples1xPatternDeriver{
     }
 }
 
-type FTOPhase2Triples1xPuzzle = GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2Triples1xPatternDeriver>;
+type FTOPhase2Triples1xPuzzle = GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2TriplesPatternDeriver>;
 
 impl PatternDeriver for FTOPhase2Triples1xPuzzle{
     type DerivedPattern = DerivedPatternIndex<FTOPhase2Triples1xPuzzle>;
@@ -65,7 +67,7 @@ impl DerivedPuzzle<KPuzzle> for FTOPhase2Triples1xPuzzle{
 fn graph_enumerate_solved_triples() -> Vec<KPattern>{
     let kpuzzle = fto_kpuzzle();
     let default_pattern = kpuzzle.default_pattern();
-    let pattern_deriver = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::U); // U is an arbitrary choice.
+    let pattern_deriver = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::U); // U is an arbitrary choice.
 
     let mut visited_derived_kpatterns: HashSet<KPattern> = HashSet::new();
     let mut solved_kpatterns: Vec<KPattern> = Vec::new();
@@ -94,7 +96,7 @@ fn graph_enumerate_solved_triples() -> Vec<KPattern>{
 }
 
 impl FTOPhase2Triples1xPuzzle{
-    fn new_with_pattern_deriver(pattern_deriver : FTOPhase2Triples1xPatternDeriver) -> Self{
+    fn new_with_pattern_deriver(pattern_deriver : FTOPhase2TriplesPatternDeriver) -> Self{
         let kpuzzle = fto_kpuzzle();
 
         let generator_moves = move_list_from_vec(vec!["R", "L", "U", "D", "B"]);
@@ -113,7 +115,7 @@ impl FTOPhase2Triples1xPuzzle{
 type FTOPhase2Triples2xPuzzle = CompoundDerivedPuzzle<KPuzzle, FTOPhase2Triples1xPuzzle, FTOPhase2Triples1xPuzzle>;
 
 impl FTOPhase2Triples2xPuzzle {
-    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2Triples1xPatternDeriver, pattern_deriver_1: FTOPhase2Triples1xPatternDeriver) -> Self{
+    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2TriplesPatternDeriver, pattern_deriver_1: FTOPhase2TriplesPatternDeriver) -> Self{
         let kpuzzle0 = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(pattern_deriver_0);
         let kpuzzle1 = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(pattern_deriver_1);
 
@@ -127,7 +129,7 @@ impl FTOPhase2Triples2xPuzzle {
 type FTOPhase2Triples4xPuzzle = CompoundDerivedPuzzle<KPuzzle, FTOPhase2Triples2xPuzzle, FTOPhase2Triples2xPuzzle>;
 
 impl FTOPhase2Triples4xPuzzle {
-    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2Triples1xPatternDeriver, pattern_deriver_1: FTOPhase2Triples1xPatternDeriver, pattern_deriver_2: FTOPhase2Triples1xPatternDeriver, pattern_deriver_3: FTOPhase2Triples1xPatternDeriver) -> Self{
+    fn new_from_pattern_derivers(pattern_deriver_0: FTOPhase2TriplesPatternDeriver, pattern_deriver_1: FTOPhase2TriplesPatternDeriver, pattern_deriver_2: FTOPhase2TriplesPatternDeriver, pattern_deriver_3: FTOPhase2TriplesPatternDeriver) -> Self{
         let kpuzzle0 = FTOPhase2Triples2xPuzzle::new_from_pattern_derivers(pattern_deriver_0, pattern_deriver_1);
         let kpuzzle1 = FTOPhase2Triples2xPuzzle::new_from_pattern_derivers(pattern_deriver_2, pattern_deriver_3);
 
@@ -138,12 +140,32 @@ impl FTOPhase2Triples4xPuzzle {
     }
 }
 
+struct FTOPhase2TriplesPruningTable{
+    pruning_table_0 : GraphEnumeratedDerivedPatternPuzzlePruneTable<KPuzzle, FTOPhase2TriplesPatternDeriver>,
+    pruning_table_1 : GraphEnumeratedDerivedPatternPuzzlePruneTable<KPuzzle, FTOPhase2TriplesPatternDeriver>,
+    pruning_table_2 : GraphEnumeratedDerivedPatternPuzzlePruneTable<KPuzzle, FTOPhase2TriplesPatternDeriver>,
+    pruning_table_3 : GraphEnumeratedDerivedPatternPuzzlePruneTable<KPuzzle, FTOPhase2TriplesPatternDeriver>,
+}
 
+impl PruneTable<FTOPhase2Triples4xPuzzle> for FTOPhase2TriplesPruningTable{
+    fn lookup(&self, pattern: &<CompoundDerivedPuzzle<KPuzzle, CompoundDerivedPuzzle<KPuzzle, GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2TriplesPatternDeriver>, GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2TriplesPatternDeriver>>, CompoundDerivedPuzzle<KPuzzle, GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2TriplesPatternDeriver>, GraphEnumeratedDerivedPatternPuzzle<KPuzzle, FTOPhase2TriplesPatternDeriver>>> as SemiGroupActionPuzzle>::Pattern) -> Depth {
+        todo!()
+    }
+
+    fn extend_for_search_depth(&mut self, search_depth: Depth, approximate_num_entries: usize) {
+        todo!()
+    }
+}
+
+fn fto_compound_pruning_table(puzzle : FTOPhase2Triples4xPuzzle) {
+    let pruning_table = GraphEnumeratedDerivedPatternPuzzlePruneTable::new(puzzle.compound_puzzle.tpuzzle0.compound_puzzle.tpuzzle0.clone());
+
+}
 
 pub fn fto_triples_phase2_search() -> DerivedPuzzleSearchPhase<KPuzzle, FTOPhase2Triples1xPuzzle> {
     let generator_moves = move_list_from_vec(vec!["R", "L", "U", "D", "B"]);
 
-    let pattern_deriver = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::U);
+    let pattern_deriver = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::U);
     let puzzle = FTOPhase2Triples1xPuzzle::new_with_pattern_deriver(pattern_deriver);
 
     let target_patterns = graph_enumerate_solved_triples().iter().map(
@@ -178,7 +200,7 @@ mod tests {
     use crate::_internal::search::coordinates::pattern_deriver::PatternDeriver;
     use crate::experimental_lib_api::SearchPhase;
     use crate::scramble::puzzles::definitions::{fto_kpuzzle, fto_phase2_u_triples_kpattern};
-    use crate::scramble::puzzles::fto::triples::{fto_triples_phase2_search, graph_enumerate_solved_triples, FTOPhase2Triples1xPatternDeriver, FTOPhase2Triples1xPuzzle, FTOTripleFace};
+    use crate::scramble::puzzles::fto::triples::{fto_triples_phase2_search, graph_enumerate_solved_triples, FTOPhase2TriplesPatternDeriver, FTOPhase2Triples1xPuzzle, FTOTripleFace};
 
     #[test]
     fn test_fto_phase2_solved_triples_bfs(){
@@ -203,10 +225,10 @@ mod tests {
     fn test_mask(){
         let solved_kpattern = fto_kpuzzle().default_pattern();
 
-        let deriver_u = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::U);
-        let deriver_f = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::F);
-        let deriver_br = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::BR);
-        let deriver_bl = FTOPhase2Triples1xPatternDeriver::new(FTOTripleFace::BL);
+        let deriver_u = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::U);
+        let deriver_f = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::F);
+        let deriver_br = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::BR);
+        let deriver_bl = FTOPhase2TriplesPatternDeriver::new(FTOTripleFace::BL);
 
         assert_eq!(
             deriver_u.derive_pattern(&solved_kpattern.apply_alg(parse_alg!("L' R' L D L")).unwrap()),
